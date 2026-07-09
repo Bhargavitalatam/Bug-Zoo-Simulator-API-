@@ -1,0 +1,26 @@
+﻿HTTP/1.1 200 OK
+X-Powered-By: Express
+X-Trace-Id: ac4532da-accf-43fa-9237-59df4884ac9c
+Content-Type: text/plain; charset=utf-8; version=0.0.4
+Content-Length: 737
+ETag: W/"2e1-JETCTwzmTNhQQeiUqF5rzckcS+0"
+Date: Thu, 09 Jul 2026 04:49:19 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+# HELP http_requests_total Total number of HTTP requests processed
+# TYPE http_requests_total counter
+http_requests_total{method="GET",status_code="200"} 3
+
+# HELP events_generated_total Total events simulated by the engine
+# TYPE events_generated_total counter
+events_generated_total{animal="Zebra",severity="INFO"} 1
+events_generated_total{animal="Tarantula",severity="INFO"} 1
+events_generated_total{animal="Monkey",severity="INFO"} 2
+events_generated_total{animal="Elephant",severity="WARN"} 1
+events_generated_total{animal="Zebra",severity="ERROR"} 2
+events_generated_total{animal="Tarantula",severity="ERROR"} 1
+
+# HELP active_animals_gauge Current number of unique animals
+# TYPE active_animals_gauge gauge
+active_animals_gauge 4

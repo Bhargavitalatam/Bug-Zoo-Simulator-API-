@@ -1,0 +1,11 @@
+﻿HTTP/1.1 200 OK
+X-Powered-By: Express
+X-Trace-Id: bf4fb2a3-8eaf-48c4-9878-bbf0fe6a3c14
+Content-Type: application/json; charset=utf-8
+Content-Length: 1306
+ETag: W/"51a-RS5TV/vV8F/tWYEdhhLohpVuy6A"
+Date: Thu, 09 Jul 2026 04:49:19 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+
+[{"id":"89f09a0b-bf40-423f-b2cb-d5761160ba04","timestamp":"2026-07-09T04:49:18.616Z","animal":"Tarantula","message":"Glass enclosure cracked!","severity":"ERROR"},{"id":"ea85a886-c2e3-46ba-8ee3-e5bfc0d676e8","timestamp":"2026-07-09T04:49:16.609Z","animal":"Zebra","message":"Damaged habitat infrastructure!","severity":"ERROR"},{"id":"00ec935d-0165-4ce0-a24f-046ab5737482","timestamp":"2026-07-09T04:49:14.595Z","animal":"Zebra","message":"Injured during physical activity!","severity":"ERROR"},{"id":"fe19538c-c8c0-40aa-88ff-6f09821f282b","timestamp":"2026-07-09T04:49:12.592Z","animal":"Monkey","message":"Interacting with enrichment toys","severity":"INFO"},{"id":"a9d4c853-f8bd-44f3-a81d-144901e8788a","timestamp":"2026-07-09T04:49:10.579Z","animal":"Elephant","message":"Making loud vocalizations continuously","severity":"WARN"},{"id":"4345d06f-ef09-42a1-b132-bbf1c1f33324","timestamp":"2026-07-09T04:49:08.570Z","animal":"Monkey","message":"Feeding on fresh food","severity":"INFO"},{"id":"0c2bcf85-ea59-475e-92ad-2e69f6b21158","timestamp":"2026-07-09T04:49:06.562Z","animal":"Tarantula","message":"Roaming around the habitat","severity":"INFO"},{"id":"3a8cde24-f9c8-4024-b82c-8923c112cf29","timestamp":"2026-07-09T04:49:04.556Z","animal":"Zebra","message":"Grooming a companion","severity":"INFO"}]
