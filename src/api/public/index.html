@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bug Zoo Simulator Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #090a0f;
+      --panel-bg: rgba(17, 19, 31, 0.75);
+      --border-color: rgba(255, 255, 255, 0.08);
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --primary: #8b5cf6;
+      --primary-glow: rgba(139, 92, 246, 0.35);
+      --info: #06b6d4;
+      --warn: #f59e0b;
+      --error: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(circle at 10% 20%, rgba(139, 92, 246, 0.15) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(6, 182, 212, 0.1) 0%, transparent 40%);
+      background-attachment: fixed;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border-color);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(9, 10, 15, 0.8);
+    }
+
+    .container {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 0 24px;
+      width: 100%;
+    }
+
+    .header-wrapper {
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #fff 0%, #a78bfa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .logo-badge {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--info) 100%);
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      box-shadow: 0 0 10px var(--primary-glow);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 16px;
+    }
+
+    .nav-btn {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 8px 16px;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+      border: 1px solid transparent;
+    }
+
+    .nav-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.03);
+      border-color: var(--border-color);
+    }
+
+    .nav-btn.primary-btn {
+      background: linear-gradient(135deg, var(--primary) 0%, #7c3aed 100%);
+      color: #fff;
+      border: none;
+      box-shadow: 0 4px 12px var(--primary-glow);
+    }
+
+    .nav-btn.primary-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px var(--primary-glow);
+    }
+
+    main {
+      flex: 1;
+      padding: 40px 0;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 1fr 350px;
+      gap: 32px;
+    }
+
+    @media (max-width: 1024px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--panel-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      backdrop-filter: blur(16px);
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    @media (max-width: 640px) {
+      .stats-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .stat-val {
+      font-size: 24px;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .live-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--info);
+      background: rgba(6, 182, 212, 0.1);
+      padding: 4px 10px;
+      border-radius: 20px;
+      border: 1px solid rgba(6, 182, 212, 0.2);
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--info);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(6, 182, 212, 0.7);
+      }
+      70% {
+        box-shadow: 0 0 0 6px rgba(6, 182, 212, 0);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(6, 182, 212, 0);
+      }
+    }
+
+    /* Event stream design */
+    .event-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 550px;
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+
+    .event-list::-webkit-scrollbar {
+      width: 6px;
+    }
+    .event-list::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .event-list::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 3px;
+    }
+
+    .event-row {
+      background: rgba(255, 255, 255, 0.015);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 14px 18px;
+      display: grid;
+      grid-template-columns: 140px 100px 90px 1fr;
+      align-items: center;
+      gap: 16px;
+      transition: all 0.2s ease;
+    }
+
+    .event-row:hover {
+      background: rgba(255, 255, 255, 0.03);
+      border-color: rgba(255, 255, 255, 0.12);
+      transform: translateX(4px);
+    }
+
+    @media (max-width: 768px) {
+      .event-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+    }
+
+    .event-time {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .event-animal {
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .severity-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+
+    .severity-info {
+      background: rgba(6, 182, 212, 0.12);
+      color: var(--info);
+      border: 1px solid rgba(6, 182, 212, 0.2);
+    }
+
+    .severity-warn {
+      background: rgba(245, 158, 11, 0.12);
+      color: var(--warn);
+      border: 1px solid rgba(245, 158, 11, 0.2);
+    }
+
+    .severity-error {
+      background: rgba(239, 68, 68, 0.12);
+      color: var(--error);
+      border: 1px solid rgba(239, 68, 68, 0.2);
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.1);
+    }
+
+    .event-msg {
+      font-size: 14px;
+      color: #e5e7eb;
+    }
+
+    /* Distribution bar styling */
+    .distribution-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .dist-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .dist-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .dist-bar-bg {
+      background: rgba(255, 255, 255, 0.05);
+      height: 8px;
+      border-radius: 4px;
+      overflow: hidden;
+      width: 100%;
+    }
+
+    .dist-bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.5s ease-out;
+    }
+
+    footer {
+      border-top: 1px solid var(--border-color);
+      padding: 24px 0;
+      color: var(--text-muted);
+      font-size: 13px;
+      text-align: center;
+      background: rgba(9, 10, 15, 0.5);
+      margin-top: auto;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container header-wrapper">
+      <div class="logo">
+        <div class="logo-badge"></div>
+        Bug Zoo Simulator
+      </div>
+      <div class="nav-links">
+        <a href="/events" class="nav-btn" target="_blank">Raw Events API</a>
+        <a href="/stats" class="nav-btn" target="_blank">Stats API</a>
+        <a href="/metrics" class="nav-btn primary-btn" target="_blank">Prometheus Metrics</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Summary Cards -->
+    <div class="stats-strip">
+      <div class="stat-box">
+        <span class="stat-label">Total Simulated Events</span>
+        <span class="stat-val" id="stat-total-events">0</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-label">Unique Animals Tracks</span>
+        <span class="stat-val" id="stat-unique-animals">0</span>
+      </div>
+      <div class="stat-box" style="border-color: rgba(239, 68, 68, 0.25);">
+        <span class="stat-label" style="color: var(--error);">Critical Errors</span>
+        <span class="stat-val" style="color: var(--error);" id="stat-error-count">0</span>
+      </div>
+      <div class="stat-box" style="border-color: rgba(245, 158, 11, 0.25);">
+        <span class="stat-label" style="color: var(--warn);">Warning Alerts</span>
+        <span class="stat-val" style="color: var(--warn);" id="stat-warn-count">0</span>
+      </div>
+    </div>
+
+    <div class="dashboard-grid">
+      <!-- Live event feed section -->
+      <div>
+        <div class="card">
+          <div class="card-title">
+            <span>Live Zoo Event Stream</span>
+            <div class="live-status">
+              <div class="live-dot"></div>
+              <span>Live Engine Loop</span>
+            </div>
+          </div>
+          <div class="event-list" id="events-stream-list">
+            <div class="empty-state">Waiting for engine generation cycles...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Panel: Distribution charts -->
+      <div>
+        <div class="card">
+          <div class="card-title">Severity Metrics</div>
+          <div class="distribution-list">
+            <div class="dist-item">
+              <div class="dist-header">
+                <span>INFO (70% Target)</span>
+                <span id="pct-info">0%</span>
+              </div>
+              <div class="dist-bar-bg">
+                <div class="dist-bar-fill" id="bar-info" style="background-color: var(--info); width: 0%;"></div>
+              </div>
+            </div>
+            <div class="dist-item">
+              <div class="dist-header">
+                <span>WARN (20% Target)</span>
+                <span id="pct-warn">0%</span>
+              </div>
+              <div class="dist-bar-bg">
+                <div class="dist-bar-fill" id="bar-warn" style="background-color: var(--warn); width: 0%;"></div>
+              </div>
+            </div>
+            <div class="dist-item">
+              <div class="dist-header">
+                <span>ERROR (10% Target)</span>
+                <span id="pct-error">0%</span>
+              </div>
+              <div class="dist-bar-bg">
+                <div class="dist-bar-fill" id="bar-error" style="background-color: var(--error); width: 0%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Animal Activities</div>
+          <div class="distribution-list" id="animals-distribution-list">
+            <div class="empty-state" style="padding: 20px;">No animal stats tracked yet.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p>Bug Zoo Simulator Engine • Developed for Advanced backend observability testing</p>
+  </footer>
+
+  <script>
+    async function updateDashboard() {
+      try {
+        // 1. Fetch Events
+        const eventsRes = await fetch('/events');
+        if (eventsRes.ok) {
+          const events = await eventsRes.json();
+          const listContainer = document.getElementById('events-stream-list');
+          
+          if (events.length === 0) {
+            listContainer.innerHTML = '<div class="empty-state">No simulated events found in database.</div>';
+          } else {
+            listContainer.innerHTML = events.map(event => {
+              const formattedTime = new Date(event.timestamp).toLocaleTimeString();
+              const badgeClass = `severity-${event.severity.toLowerCase()}`;
+              return `
+                <div class="event-row">
+                  <div class="event-time">${formattedTime}</div>
+                  <div class="event-animal">${escapeHtml(event.animal)}</div>
+                  <div>
+                    <span class="severity-badge ${badgeClass}">${event.severity}</span>
+                  </div>
+                  <div class="event-msg">${escapeHtml(event.message)}</div>
+                </div>
+              `;
+            }).join('');
+          }
+        }
+
+        // 2. Fetch Stats
+        const statsRes = await fetch('/stats');
+        if (statsRes.ok) {
+          const stats = await statsRes.json();
+          
+          const animalCounts = stats.animal_counts || {};
+          const severityCounts = stats.severity_counts || {};
+          
+          const totalEvents = Object.values(severityCounts).reduce((sum, count) => sum + count, 0);
+          
+          // Summary boxes
+          document.getElementById('stat-total-events').innerText = totalEvents;
+          document.getElementById('stat-unique-animals').innerText = Object.keys(animalCounts).length;
+          document.getElementById('stat-error-count').innerText = severityCounts.ERROR || 0;
+          document.getElementById('stat-warn-count').innerText = severityCounts.WARN || 0;
+
+          // Severity percentages
+          if (totalEvents > 0) {
+            const infoCount = severityCounts.INFO || 0;
+            const warnCount = severityCounts.WARN || 0;
+            const errorCount = severityCounts.ERROR || 0;
+
+            const infoPct = Math.round((infoCount / totalEvents) * 100);
+            const warnPct = Math.round((warnCount / totalEvents) * 100);
+            const errorPct = Math.round((errorCount / totalEvents) * 100);
+
+            document.getElementById('pct-info').innerText = `${infoPct}%`;
+            document.getElementById('pct-warn').innerText = `${warnPct}%`;
+            document.getElementById('pct-error').innerText = `${errorPct}%`;
+
+            document.getElementById('bar-info').style.width = `${infoPct}%`;
+            document.getElementById('bar-warn').style.width = `${warnPct}%`;
+            document.getElementById('bar-error').style.width = `${errorPct}%`;
+          }
+
+          // Render Animal List
+          const animalContainer = document.getElementById('animals-distribution-list');
+          const maxAnimalCount = Math.max(...Object.values(animalCounts), 1);
+          
+          if (Object.keys(animalCounts).length === 0) {
+            animalContainer.innerHTML = '<div class="empty-state" style="padding: 20px;">No animal stats.</div>';
+          } else {
+            const sortedAnimals = Object.entries(animalCounts).sort((a, b) => b[1] - a[1]);
+            animalContainer.innerHTML = sortedAnimals.map(([animal, count]) => {
+              const pct = Math.round((count / maxAnimalCount) * 100);
+              return `
+                <div class="dist-item">
+                  <div class="dist-header">
+                    <span>${escapeHtml(animal)}</span>
+                    <span>${count} action${count > 1 ? 's' : ''}</span>
+                  </div>
+                  <div class="dist-bar-bg">
+                    <div class="dist-bar-fill" style="background: linear-gradient(90deg, var(--primary) 0%, var(--info) 100%); width: ${pct}%;"></div>
+                  </div>
+                </div>
+              `;
+            }).join('');
+          }
+        }
+      } catch (err) {
+        console.error('Error updating dashboard', err);
+      }
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // Update every 2 seconds
+    setInterval(updateDashboard, 2000);
+    updateDashboard();
+  </script>
+</body>
+</html>

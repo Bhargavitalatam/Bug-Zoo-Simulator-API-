@@ -1,6 +1,11 @@
 import express from 'express';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { registry } from '../observability/metrics.js';
 import logger from '../observability/logger.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const router = express.Router();
 
@@ -10,6 +15,11 @@ const router = express.Router();
  */
 export function createRouter(db) {
   
+  // 0. GET / (Serves the dashboard UI)
+  router.get('/', (req, res) => {
+    res.sendFile(path.join(__dirname, 'public', 'index.html'));
+  });
+
   // 1. GET /events
   router.get('/events', async (req, res, next) => {
     try {
